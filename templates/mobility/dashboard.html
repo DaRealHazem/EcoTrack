@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mon tableau de bord — EcoTrack{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer></script>{% endblock %}
+{% block content %}
+<section class="welcome-row" id="accueil">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> VOTRE MOBILITÉ, EN MIEUX</p>
+    <h1>Bonjour, prêt·e à bouger autrement ?</h1>
+    <p class="welcome-subtitle">Voici le résumé de votre impact sur la planète.</p>
+  </div>
+  <a class="primary-button" href="{% url 'trip_create' %}"><span aria-hidden="true">＋</span> Ajouter un trajet</a>
+</section>
+
+<section class="stats-grid" aria-label="Résumé de votre activité">
+  <article class="stat-card">
+    <div class="stat-top"><span class="stat-icon green-icon" aria-hidden="true">↗</span><span class="stat-period">Ce mois-ci</span></div>
+    <p class="stat-label">Trajets enregistrés</p>
+    <p class="stat-value">{{ trip_count }}<small> trajets</small></p>
+    <p class="stat-foot">Chaque trajet vous rapproche du changement.</p>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span class="stat-icon blue-icon" aria-hidden="true">⌁</span><span class="stat-period">Toutes mobilités</span></div>
+    <p class="stat-label">Distance parcourue</p>
+    <p class="stat-value">{{ distance_total|floatformat:1 }}<small> km</small></p>
+    <p class="stat-foot">La somme de vos trajets enregistrés.</p>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span class="stat-icon yellow-icon" aria-hidden="true">✳</span><span class="stat-period">Comparaison voiture</span></div>
+    <p class="stat-label">CO₂ économisé</p>
+    <p class="stat-value">{{ co2_total|floatformat:2 }}<small> kg</small></p>
+    <p class="stat-foot">Estimation selon le mode de transport.</p>
+  </article>
+</section>
+
+<section class="content-grid" id="impact" aria-label="Progression et conseils">
+  <article class="panel activity-panel">
+    <div class="panel-heading">
+      <div><p class="section-kicker">VOTRE PROGRESSION</p><h2>Une semaine en mouvement</h2></div>
+      <span class="chart-badge"><span aria-hidden="true"></span> CO₂ évité</span>
+    </div>
+    <div class="chart-wrap" role="img" aria-label="Émissions évitées sur les sept derniers jours, en kilogrammes">
+      <div class="chart-y-labels" aria-hidden="true"><span>3 kg</span><span>2 kg</span><span>1 kg</span><span>0</span></div>
+      <div class="chart">
+        {% for day in week_data %}
+          <div class="chart-day" title="{{ day.date|date:'l j F' }} : {{ day.saved|floatformat:2 }} kg de CO₂ évité">
+            <div class="chart-bar" style="height: {{ day.height }}%"></div>
+            <span>{{ day.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="chart-legend"><span>Cette semaine</span><strong>{{ week_total|floatformat:2 }} kg CO₂ évité</strong></div>
+  </article>
+
+  <article class="panel advice-panel" id="conseils">
+    <div class="advice-heading"><span aria-hidden="true">✦</span> CONSEIL INTELLIGENT</div>
+    <h2>Un conseil adapté à vos trajets.</h2>
+    <p>Demandez à l’IA une suggestion concrète pour rendre vos déplacements plus durables.</p>
+    <form id="csrf-form" hidden>{% csrf_token %}</form>
+    <button class="primary-button ai-button" id="ai-button" type="button" data-url="{% url 'ai_recommendation' %}" data-feedback-url="{% url 'recommendation_feedback' %}">
+      <span aria-hidden="true">✦</span> Générer mon conseil
+    </button>
+    <p class="ai-status" id="ai-status" role="status" aria-live="polite"></p>
+    <div class="ai-result" id="ai-result" hidden>
+      <p class="ai-result-text" id="ai-result-text"></p>
+      <p class="ai-metric" id="ai-metric"></p>
+      <div class="feedback-actions" id="feedback-actions" hidden>
+        <span>Ce conseil vous a-t-il aidé ?</span>
+        <button type="button" data-helpful="true">Oui</button>
+        <button type="button" data-helpful="false">Non</button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="panel trips-panel" id="trajets">
+  <div class="panel-heading trips-heading">
+    <div><p class="section-kicker">VOTRE JOURNAL</p><h2>Derniers trajets</h2></div>
+    <a class="text-button" href="{% url 'trip_create' %}">Ajouter <span aria-hidden="true">→</span></a>
+  </div>
+  {% if trips %}
+    <div class="trip-list">
+      {% for trip in trips %}
+        <article class="trip-row">
+          <div class="trip-place">
+            <span class="mode-icon" aria-hidden="true">{% if trip.mode == "bike" %}🚲{% elif trip.mode == "walk" %}🚶{% elif trip.mode == "transit" %}🚌{% elif trip.mode == "carpool" %}🚗{% else %}🚘{% endif %}</span>
+            <span class="trip-place-text"><strong>{{ trip.note|default:trip.get_mode_display }}</strong><small>{{ trip.get_mode_display }}</small></span>
+          </div>
+          <span class="trip-meta"><strong>{{ trip.distance|floatformat:1 }} km</strong><small>Distance</small></span>
+          <span class="trip-meta"><strong>{{ trip.date|date:"j M" }}</strong><small>Date</small></span>
+          <span class="trip-meta"><strong class="impact-positive">{{ trip.co2_saved_kg|floatformat:2 }} kg</strong><small>CO₂ évité</small></span>
+          <span class="trip-actions">
+            <a href="{% url 'trip_update' trip.pk %}" aria-label="Modifier le trajet {{ trip.note|default:trip.get_mode_display }}">Modifier</a>
+            <a href="{% url 'trip_delete' trip.pk %}" aria-label="Supprimer le trajet {{ trip.note|default:trip.get_mode_display }}">Supprimer</a>
+          </span>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><span aria-hidden="true">🌱</span><p>Votre premier trajet durable vous attend.</p><a class="text-button" href="{% url 'trip_create' %}">Ajouter mon premier trajet →</a></div>
+  {% endif %}
+</section>
+
+<section class="metrics-panel" aria-labelledby="metrics-title">
+  <h2 id="metrics-title">Qualité des conseils IA</h2>
+  {% if feedback_count %}
+    <p>{{ helpful_percent }} % des {{ feedback_count }} évaluations trouvent le conseil utile.</p>
+    {% if average_latency %}<p>Temps moyen de réponse mesuré : {{ average_latency }} ms.</p>{% endif %}
+  {% else %}
+    <p>Les retours « Oui / Non » après chaque conseil mesurent son utilité ; le temps de réponse est aussi affiché.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Modifier{% else %}Ajouter{% endif %} un trajet — EcoTrack{% endblock %}
+{% block content %}
+<section class="form-panel">
+  <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> VOTRE JOURNAL</p>
+  <h1>{% if editing %}Modifier le trajet{% else %}Ajouter un trajet{% endif %}</h1>
+  <p class="welcome-subtitle">Renseignez votre déplacement pour suivre votre impact carbone.</p>
+  <form method="post" class="trip-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="field-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="field-help">{{ field.help_text }}</p>{% endif %}
+        {% if field.errors %}<div class="field-errors" id="{{ field.id_for_label }}-errors" role="alert">{{ field.errors }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <p class="form-hint">Les champs obligatoires sont marqués d’un astérisque. La date ne peut pas être dans le futur.</p>
+    <div class="form-actions">
+      <a class="secondary-button" href="{% url 'dashboard' %}">Annuler</a>
+      <button class="primary-button" type="submit">{% if editing %}Enregistrer{% else %}Ajouter le trajet{% endif %}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

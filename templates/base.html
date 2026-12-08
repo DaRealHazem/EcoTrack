@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f2">
+    <title>{% block title %}EcoTrack — Ma mobilité durable{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block scripts %}{% endblock %}
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu principal</a>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="{% url 'dashboard' %}" aria-label="EcoTrack, accueil">
+          <span class="brand-mark" aria-hidden="true">✳</span><span>EcoTrack</span>
+        </a>
+        {% if user.is_authenticated %}
+          <p class="nav-label">MENU</p>
+          <nav class="main-nav" aria-label="Navigation principale">
+            <a class="nav-link" href="{% url 'dashboard' %}#accueil" aria-label="Vue d’ensemble"><span class="nav-symbol" aria-hidden="true">⌂</span><span>Vue d’ensemble</span></a>
+            <a class="nav-link" href="{% url 'dashboard' %}#trajets" aria-label="Mes trajets"><span class="nav-symbol" aria-hidden="true">↗</span><span>Mes trajets</span></a>
+            <a class="nav-link" href="{% url 'dashboard' %}#impact" aria-label="Mon impact"><span class="nav-symbol" aria-hidden="true">▥</span><span>Mon impact</span></a>
+          </nav>
+          <div class="sidebar-tip">
+            <span class="tip-icon" aria-hidden="true">✦</span>
+            <p class="tip-title">Chaque trajet compte.</p>
+            <p>Un petit changement aujourd’hui, un grand impact demain.</p>
+            <a href="{% url 'dashboard' %}#conseils">Découvrir mes conseils <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="profile">
+            <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+            <div><strong>{{ user.username }}</strong><span>Votre espace mobilité</span></div>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button class="logout-button" type="submit">Quitter</button>
+            </form>
+          </div>
+        {% endif %}
+      </aside>
+      <main class="main-content" id="contenu">
+        <header class="topbar">
+          <p class="breadcrumb">{% if user.is_authenticated %}Mon espace <span>/</span> <strong>Tableau de bord</strong>{% else %}EcoTrack{% endif %}</p>
+          {% if user.is_authenticated %}
+            <p class="today-label">{% now "l j F Y" %}</p>
+          {% endif %}
+        </header>
+        <div class="page-content">
+          {% if messages %}
+            <div class="messages" role="status" aria-live="polite">
+              {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+            </div>
+          {% endif %}
+          {% block content %}{% endblock %}
+          <footer class="footer-note"><strong>EcoTrack</strong> · Vos déplacements, un avenir plus léger.</footer>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Supprimer un trajet — EcoTrack{% endblock %}
+{% block content %}
+<section class="form-panel">
+  <p class="eyebrow">CONFIRMATION</p>
+  <h1>Supprimer ce trajet ?</h1>
+  <p>Cette action supprimera définitivement le trajet « {{ object.note|default:object.get_mode_display }} » ({{ object.distance|floatformat:1 }} km).</p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <a class="secondary-button" href="{% url 'dashboard' %}">Annuler</a>
+    <button class="danger-button" type="submit">Oui, supprimer</button>
+  </form>
+</section>
+{% endblock %}

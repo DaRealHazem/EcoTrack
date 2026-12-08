@@ -1,0 +1,45 @@
+databases:
+  - name: ecotrack-db
+    databaseName: ecotrack
+    user: ecotrack
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: ecotrack
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: python -m pip install -r requirements.txt && DJANGO_DEBUG=True python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python -m gunicorn ecotrack.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /connexion/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.1
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ecotrack.onrender.com
+      - key: DJANGO_SECURE_COOKIES
+        value: "true"
+      - key: DJANGO_SSL_REDIRECT
+        value: "true"
+      - key: DJANGO_HSTS_SECONDS
+        value: "31536000"
+      - key: DJANGO_HSTS_INCLUDE_SUBDOMAINS
+        value: "true"
+      - key: DJANGO_TRUST_PROXY_SSL
+        value: "true"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://ecotrack.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ecotrack-db
+          property: connectionString
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini

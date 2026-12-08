@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Connexion — EcoTrack{% endblock %}
+{% block content %}
+<section class="form-panel auth-panel">
+  <p class="eyebrow">VOTRE MOBILITÉ DURABLE</p>
+  <h1>Ravi·e de vous revoir.</h1>
+  <p class="welcome-subtitle">Connectez-vous pour retrouver vos trajets et votre impact.</p>
+  <form method="post" class="trip-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors" id="login-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="field-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="field-errors" id="{{ field.auto_id }}-errors" role="alert">{{ field.errors }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="primary-button" type="submit">Se connecter</button>
+  </form>
+  <p class="auth-switch">Pas encore de compte ? <a href="{% url 'register' %}">Créer mon compte</a></p>
+</section>
+{% endblock %}
